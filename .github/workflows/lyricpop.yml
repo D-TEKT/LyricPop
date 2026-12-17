@@ -1,0 +1,66 @@
+name: Make lyric video
+
+on:
+  push:
+    paths:
+      - "input/**"
+      - "config.json"
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Video in input/ to (re)do - leave empty for all"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install ffmpeg
+        run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+
+      - name: Install AI tools
+        run: pip install -r requirements.txt
+
+      - name: Cache AI models
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/huggingface
+            ~/.cache/torch
+          key: models-${{ hashFiles('config.json') }}
+          restore-keys: models-
+
+      - name: Make lyric videos
+        env:
+          ONLY: ${{ github.event.inputs.only }}
+          BEFORE: ${{ github.event.before }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ -n "$ONLY" ]; then
+            python lyricpop.py --only "$ONLY"
+          elif [ "$EVENT" = "push" ] && [ -n "$BEFORE" ] && ! git diff --name-only "$BEFORE" HEAD -- config.json | grep -q .; then
+            python lyricpop.py --changed-since "$BEFORE"
+          else
+            python lyricpop.py
+          fi
+
+      - name: Upload finished videos
+        uses: actions/upload-artifact@v4
+        with:
+          name: lyric-videos
+          path: output/
+          if-no-files-found: warn
