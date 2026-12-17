@@ -1,0 +1,20 @@
+{
+  "whisper_model": "medium",
+  "language": null,
+  "separate_vocals": true,
+  "style": {
+    "font": "Anton",
+    "font_size": 0.11,
+    "uppercase": true,
+    "text_color": "#FFFFFF",
+    "outline_color": "#000000",
+    "outline": 0.006,
+    "shadow": 0.004,
+    "position_y": 0.62,
+    "pop_scale": 1.18,
+    "pop_in_ms": 90,
+    "settle_ms": 80,
+    "max_hold": 0.8,
+    "min_duration": 0.15
+  }
+}
